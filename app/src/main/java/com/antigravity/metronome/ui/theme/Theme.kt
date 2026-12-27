@@ -19,6 +19,10 @@ object PulseColors {
     val TextSecondary = Color(0xFF8C96AA)
     val TextMuted = Color(0xFF535D73)
     val InactiveTrack = Color(0xFF1F2635)
+    val TunedGreen = Color(0xFF22C55E)
+    val TunedGreenSoft = Color(0x2622C55E)
+    val OutOfTuneRed = Color(0xFFEF4444)
+    val OutOfTuneRedSoft = Color(0x26EF4444)
 }
 
 private val PulseColorScheme = darkColorScheme(

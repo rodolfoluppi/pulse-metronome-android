@@ -87,8 +87,6 @@ fun MetronomeScreen(
                     )
                 )
             )
-            .statusBarsPadding()
-            .navigationBarsPadding()
     ) {
         Column(
             modifier = Modifier
