@@ -1,0 +1,21 @@
+# Gradle & build artifacts
+.gradle/
+build/
+app/build/
+*.apk
+*.aab
+*.dex
+
+# Local config
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# OS files
+.DS_Store
+Thumbs.db
