@@ -142,7 +142,9 @@ class MainActivity : ComponentActivity() {
                                 onRootChange = fretboardVm::setRootPitchClass,
                                 onScaleChange = fretboardVm::setScaleType,
                                 onTuningPresetSelect = fretboardVm::setTuning,
-                                onShiftTuningString = fretboardVm::shiftTuningString
+                                onShiftTuningString = fretboardVm::shiftTuningString,
+                                onToggleScalePlayback = fretboardVm::toggleScalePlayback,
+                                onStopScalePlayback = fretboardVm::stopScalePlayback
                             )
                         }
                     }

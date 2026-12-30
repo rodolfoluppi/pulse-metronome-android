@@ -17,16 +17,16 @@ A sleek native Android **metronome, chromatic tuner, and guitar fretboard** app 
 - **Color-Coded Note Display** — Large note + octave readout turns **red** when out of pitch (`TOO LOW` / `TOO HIGH`) and **green** when tuned (`IN TUNE`), alongside live frequency, cents deviation, and target Hz readouts.
 - **On-Device Microphone Capture** — Requests `RECORD_AUDIO` at runtime, processes audio strictly locally, shows a live input level bar, and automatically stops the mic when switching tabs or backgrounding the app.
 
-### Guitar Fretboard (12 Frets)
-- **White 12-Fret Board** — Centered 2/3-width white fretboard displaying frets `0–12` across all 6 strings with graduated string thicknesses, dark nut bar, fret inlay dots (`3, 5, 7, 9`, double at `12`), open-string tuning labels, and fret numbers.
-- **Scales** — 8 scales (`Major`, `Minor`, `Min Pent`, `Maj Pent`, `Blues`, `Dorian`, `Mixolydian`, `Harm Minor`) across the entire 12-fret board with **root notes highlighted in amber**.
+### Guitar Fretboard (24 Frets)
+- **White 24-Fret Scrollable Board** — Centered 2/3-width white fretboard displaying frets `0–24` across all 6 strings with graduated string thicknesses, dark nut bar, inlay dots (`3, 5, 7, 9, 15, 17, 19, 21`, double at `12` and `24`), and fret numbers. Only **12 frets are visible at a time** with smooth vertical scrolling and a pinned string-tuning header.
+- **Scales & Audio Preview** — 8 scales (`Major`, `Minor`, `Min Pent`, `Maj Pent`, `Blues`, `Dorian`, `Mixolydian`, `Harm Minor`) across the entire 24-fret neck with **root notes highlighted in amber**, plus a compact **Play / Stop** button next to the scale name that plays all scale notes ascending through the octave with a synthesized plucked tone.
 - **Dynamic Tunings** — 8 presets (`Standard`, `Drop D`, `Eb Standard`, `D Standard`, `Drop C`, `Open G`, `Open D`, `DADGAD`) plus custom per-string tuning steppers; scales recalculate automatically.
 
 ## Build & Test
 Requires JDK 17+ and Android SDK (API 35).
 
 ```bash
-# Run unit tests (28 tests covering models, synthesis, ViewModel, pitch detection, and fretboard logic)
+# Run unit tests (29 tests covering models, synthesis, ViewModel, pitch detection, and fretboard logic)
 gradle testDebugUnitTest
 
 # Compile debug APK

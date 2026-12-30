@@ -1,6 +1,6 @@
 package com.antigravity.metronome.fretboard
 
-const val FRET_COUNT = 12
+const val FRET_COUNT = 24
 
 val CHROMATIC_NOTES = listOf(
     "C", "C#", "D", "D#", "E", "F",
