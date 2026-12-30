@@ -139,13 +139,10 @@ class MainActivity : ComponentActivity() {
 
                             PulseTab.FRETBOARD -> FretboardScreen(
                                 state = fretboardState,
-                                onModeChange = fretboardVm::setMode,
                                 onRootChange = fretboardVm::setRootPitchClass,
                                 onScaleChange = fretboardVm::setScaleType,
-                                onChordChange = fretboardVm::setChordType,
                                 onTuningPresetSelect = fretboardVm::setTuning,
-                                onShiftTuningString = fretboardVm::shiftTuningString,
-                                onSelectChordPosition = fretboardVm::selectChordPosition
+                                onShiftTuningString = fretboardVm::shiftTuningString
                             )
                         }
                     }

@@ -18,16 +18,15 @@ A sleek native Android **metronome, chromatic tuner, and guitar fretboard** app 
 - **On-Device Microphone Capture** — Requests `RECORD_AUDIO` at runtime, processes audio strictly locally, shows a live input level bar, and automatically stops the mic when switching tabs or backgrounding the app.
 
 ### Guitar Fretboard (12 Frets)
-- **White 12-Fret Board** — Displays frets `0–12` across all 6 strings with graduated string thicknesses, dark nut bar, fret inlay dots (`3, 5, 7, 9`, double at `12`), open-string tuning labels, and fret numbers.
-- **Scales Mode** — 8 scales (`Major`, `Minor`, `Min Pent`, `Maj Pent`, `Blues`, `Dorian`, `Mixolydian`, `Harm Minor`) across the entire 12-fret board with **root notes highlighted in amber**.
-- **Chords Mode** — 10 chord types (`Major`, `Minor`, `7`, `Maj7`, `m7`, `Sus2`, `Sus4`, `Dim`, `Aug`, `5`) viewable across **All Frets** or by playable neck **Positions** (`Pos 1`, `Pos 2`, …) with highlighted root notes.
-- **Dynamic Tunings** — 8 presets (`Standard`, `Drop D`, `Eb Standard`, `D Standard`, `Drop C`, `Open G`, `Open D`, `DADGAD`) plus custom per-string tuning steppers; scales and chord positions recalculate automatically.
+- **White 12-Fret Board** — Centered 2/3-width white fretboard displaying frets `0–12` across all 6 strings with graduated string thicknesses, dark nut bar, fret inlay dots (`3, 5, 7, 9`, double at `12`), open-string tuning labels, and fret numbers.
+- **Scales** — 8 scales (`Major`, `Minor`, `Min Pent`, `Maj Pent`, `Blues`, `Dorian`, `Mixolydian`, `Harm Minor`) across the entire 12-fret board with **root notes highlighted in amber**.
+- **Dynamic Tunings** — 8 presets (`Standard`, `Drop D`, `Eb Standard`, `D Standard`, `Drop C`, `Open G`, `Open D`, `DADGAD`) plus custom per-string tuning steppers; scales recalculate automatically.
 
 ## Build & Test
 Requires JDK 17+ and Android SDK (API 35).
 
 ```bash
-# Run unit tests (29 tests covering models, synthesis, ViewModel, pitch detection, and fretboard logic)
+# Run unit tests (28 tests covering models, synthesis, ViewModel, pitch detection, and fretboard logic)
 gradle testDebugUnitTest
 
 # Compile debug APK

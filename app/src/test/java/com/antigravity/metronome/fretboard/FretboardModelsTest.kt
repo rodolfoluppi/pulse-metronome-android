@@ -2,8 +2,6 @@ package com.antigravity.metronome.fretboard
 
 import com.antigravity.metronome.ui.FretboardViewModel
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -55,62 +53,23 @@ class FretboardModelsTest {
     }
 
     @Test
-    fun chords_positionsAdaptDynamicallyToTuning() {
-        val rootD = 2
-        val stdPositions = FretboardCalculator.computeChordPositions(
-            tuning = GuitarTuning.STANDARD,
-            rootPitchClass = rootD,
-            chordType = ChordType.MAJOR
-        )
-        val dropDPositions = FretboardCalculator.computeChordPositions(
-            tuning = GuitarTuning.DROP_D,
-            rootPitchClass = rootD,
-            chordType = ChordType.MAJOR
-        )
-
-        assertTrue("Expected multiple D major positions in Standard", stdPositions.size >= 3)
-        assertTrue("Expected multiple D major positions in Drop D", dropDPositions.size >= 3)
-
-        // In Drop D open position, low 6th string fret 0 (D) should be included as a root!
-        val dropDOpen = dropDPositions.first()
-        assertTrue(dropDOpen.markers.any { it.stringIndex == 0 && it.fret == 0 && it.isRoot })
-
-        // In Standard open position, low 6th string fret 0 is E (not in D major!)
-        val stdOpen = stdPositions.first()
-        assertTrue(stdOpen.markers.none { it.stringIndex == 0 && it.fret == 0 })
-
-        // Every position contains only D, F#, A and at least one root
-        val dMajorPcs = ChordType.MAJOR.pitchClassesFor(rootD)
-        dropDPositions.forEach { pos ->
-            assertTrue(pos.markers.any { it.isRoot })
-            assertTrue(pos.markers.all { it.pitchClass in dMajorPcs })
-            assertTrue(pos.markers.all { it.fret in 0..FRET_COUNT })
-        }
-    }
-
-    @Test
-    fun viewModel_switchesModesTuningAndChordPositionsCleanly() {
+    fun viewModel_updatesRootScaleAndTuningCleanly() {
         val vm = FretboardViewModel()
-        assertEquals(FretboardMode.SCALES, vm.uiState.value.mode)
         assertEquals("A Min Pent", vm.uiState.value.activeTitle)
-        assertNull(vm.uiState.value.highlightedFretRange)
+        assertTrue(vm.uiState.value.visibleMarkers.isNotEmpty())
 
-        // Switch to Chords mode
-        vm.setMode(FretboardMode.CHORDS)
-        vm.setRootPitchClass(0) // C
-        vm.setChordType(ChordType.MAJOR)
-        assertEquals("C", vm.uiState.value.activeTitle)
-        assertTrue(vm.uiState.value.chordPositions.isNotEmpty())
-
-        val firstPos = vm.uiState.value.chordPositions.first()
-        vm.selectChordPosition(firstPos.index)
-        assertNotNull(vm.uiState.value.highlightedFretRange)
-        assertEquals(firstPos.markers, vm.uiState.value.visibleMarkers)
-
-        // Changing tuning clears selected position and recomputes cleanly
-        vm.setTuning(GuitarTuning.OPEN_G)
-        assertNull(vm.uiState.value.selectedChordPosition)
-        assertEquals(GuitarTuning.OPEN_G, vm.uiState.value.tuning)
+        vm.setRootPitchClass(2) // D
+        vm.setScaleType(ScaleType.MAJOR)
+        assertEquals("D Major", vm.uiState.value.activeTitle)
         assertTrue(vm.uiState.value.visibleMarkers.all { it.fret in 0..FRET_COUNT })
+        assertTrue(vm.uiState.value.visibleMarkers.all { it.isRoot == (it.pitchClass == 2) })
+
+        vm.setTuning(GuitarTuning.DROP_D)
+        assertEquals(GuitarTuning.DROP_D, vm.uiState.value.tuning)
+        // Low 6th string open is now D (root)
+        assertTrue(vm.uiState.value.visibleMarkers.any { it.stringIndex == 0 && it.fret == 0 && it.isRoot })
+
+        vm.shiftTuningString(5, -2)
+        assertEquals("Custom", vm.uiState.value.tuning.name)
     }
 }

@@ -78,7 +78,7 @@ fun TuningSheet(
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Choose a preset or tune individual strings. Scales and chords update automatically.",
+                text = "Choose a preset or tune individual strings. Scales update automatically.",
                 fontSize = 13.sp,
                 color = PulseColors.TextSecondary
             )

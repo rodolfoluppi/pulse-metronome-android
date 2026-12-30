@@ -41,10 +41,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.antigravity.metronome.fretboard.CHROMATIC_NOTES
-import com.antigravity.metronome.fretboard.ChordType
 import com.antigravity.metronome.fretboard.FRET_COUNT
 import com.antigravity.metronome.fretboard.FretMarker
-import com.antigravity.metronome.fretboard.FretboardMode
 import com.antigravity.metronome.fretboard.GuitarTuning
 import com.antigravity.metronome.fretboard.ScaleType
 import com.antigravity.metronome.fretboard.noteName
@@ -54,13 +52,10 @@ import com.antigravity.metronome.ui.theme.PulseColors
 @Composable
 fun FretboardScreen(
     state: FretboardUiState,
-    onModeChange: (FretboardMode) -> Unit,
     onRootChange: (Int) -> Unit,
     onScaleChange: (ScaleType) -> Unit,
-    onChordChange: (ChordType) -> Unit,
     onTuningPresetSelect: (GuitarTuning) -> Unit,
-    onShiftTuningString: (Int, Int) -> Unit,
-    onSelectChordPosition: (Int?) -> Unit
+    onShiftTuningString: (Int, Int) -> Unit
 ) {
     var showTuningSheet by remember { mutableStateOf(false) }
 
@@ -139,7 +134,7 @@ fun FretboardScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // 2. Mode Toggle (SCALES | CHORDS) + Root Note Strip + Scale/Chord Type Strip
+            // 2. Root Note Strip + Scale Type Strip
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = PulseColors.Surface,
@@ -152,37 +147,6 @@ fun FretboardScreen(
                         .padding(horizontal = 10.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Mode segmented toggle
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(PulseColors.Background)
-                            .padding(3.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        FretboardMode.entries.forEach { mode ->
-                            val selected = mode == state.mode
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(34.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (selected) PulseColors.Accent else Color.Transparent)
-                                    .clickable { onModeChange(mode) },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = mode.label.uppercase(),
-                                    color = if (selected) Color(0xFF1A0D02) else PulseColors.TextSecondary,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 1.4.sp
-                                )
-                            }
-                        }
-                    }
-
                     // Chromatic root note row
                     Row(
                         modifier = Modifier
@@ -191,67 +155,28 @@ fun FretboardScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         CHROMATIC_NOTES.forEachIndexed { pitchClass, label ->
-                            val selected = pitchClass == state.rootPitchClass
                             FilterChipPill(
                                 text = label,
-                                selected = selected,
+                                selected = pitchClass == state.rootPitchClass,
                                 onClick = { onRootChange(pitchClass) },
                                 minWidth = 36
                             )
                         }
                     }
 
-                    // Scale or Chord type row
+                    // Scale type row
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        when (state.mode) {
-                            FretboardMode.SCALES -> {
-                                ScaleType.entries.forEach { scale ->
-                                    FilterChipPill(
-                                        text = scale.displayName,
-                                        selected = scale == state.scaleType,
-                                        onClick = { onScaleChange(scale) }
-                                    )
-                                }
-                            }
-                            FretboardMode.CHORDS -> {
-                                ChordType.entries.forEach { chord ->
-                                    FilterChipPill(
-                                        text = chord.displayName,
-                                        selected = chord == state.chordType,
-                                        onClick = { onChordChange(chord) }
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // Chord position selector (All + Pos 1..N)
-                    if (state.mode == FretboardMode.CHORDS && state.chordPositions.isNotEmpty()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
+                        ScaleType.entries.forEach { scale ->
                             FilterChipPill(
-                                text = "All Frets",
-                                selected = state.selectedChordPosition == null,
-                                onClick = { onSelectChordPosition(null) },
-                                compact = true
+                                text = scale.displayName,
+                                selected = scale == state.scaleType,
+                                onClick = { onScaleChange(scale) }
                             )
-                            state.chordPositions.forEach { pos ->
-                                FilterChipPill(
-                                    text = pos.label,
-                                    selected = state.selectedChordPosition == pos.index,
-                                    onClick = { onSelectChordPosition(pos.index) },
-                                    compact = true
-                                )
-                            }
                         }
                     }
                 }
@@ -294,24 +219,23 @@ fun FretboardScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // 4. WHITE 12-Fret Guitar Fretboard (fits all 6 strings + frets 0..12 cleanly)
+            // 4. Centered WHITE 12-Fret Guitar Fretboard (2/3 of screen width)
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = Color.White,
                 border = BorderStroke(1.5.dp, Color(0xFFE2E8F0)),
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxWidth(0.667f)
                     .weight(1f)
             ) {
                 WhiteGuitarFretboard(
                     tuning = state.tuning,
                     markers = state.visibleMarkers,
-                    highlightedRange = state.highlightedFretRange,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                        .padding(horizontal = 6.dp, vertical = 6.dp)
                 )
             }
         }
@@ -332,18 +256,17 @@ private fun FilterChipPill(
     text: String,
     selected: Boolean,
     onClick: () -> Unit,
-    minWidth: Int = 0,
-    compact: Boolean = false
+    minWidth: Int = 0
 ) {
     Surface(
-        shape = RoundedCornerShape(if (compact) 9.dp else 10.dp),
+        shape = RoundedCornerShape(10.dp),
         color = if (selected) PulseColors.AccentSoft else PulseColors.SurfaceElevated,
         border = BorderStroke(
             1.dp,
             if (selected) PulseColors.Accent else PulseColors.Border
         ),
         modifier = Modifier
-            .clip(RoundedCornerShape(if (compact) 9.dp else 10.dp))
+            .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
     ) {
         Box(
@@ -351,14 +274,14 @@ private fun FilterChipPill(
             modifier = Modifier
                 .let { if (minWidth > 0) it.width(minWidth.dp) else it }
                 .padding(
-                    horizontal = if (minWidth > 0) 4.dp else if (compact) 10.dp else 12.dp,
-                    vertical = if (compact) 5.dp else 7.dp
+                    horizontal = if (minWidth > 0) 4.dp else 12.dp,
+                    vertical = 7.dp
                 )
         ) {
             Text(
                 text = text,
                 color = if (selected) PulseColors.Accent else PulseColors.TextPrimary,
-                fontSize = if (compact) 11.sp else 12.sp,
+                fontSize = 12.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1
             )
@@ -395,7 +318,6 @@ private fun LegendDot(color: Color, label: String) {
 private fun WhiteGuitarFretboard(
     tuning: GuitarTuning,
     markers: List<FretMarker>,
-    highlightedRange: IntRange?,
     modifier: Modifier = Modifier
 ) {
     val stringCount = tuning.openPitchClasses.size
@@ -405,14 +327,12 @@ private fun WhiteGuitarFretboard(
     val fretWireColor = Color(0xFFCBD5E1)
     val inlayColor = Color(0xFFE2E8F0)
     val stringColor = Color(0xFF64748B)
-    val highlightFill = Color(0x18FF8A3D)
-    val highlightBorder = Color(0x66FF8A3D)
 
     Canvas(modifier = modifier) {
-        val leftLabelWidth = 28.dp.toPx()
-        val topHeaderHeight = 24.dp.toPx()
-        val boardLeft = leftLabelWidth
-        val boardRight = size.width - 8.dp.toPx()
+        val leftLabelWidth = 24.dp.toPx()
+        val topHeaderHeight = 22.dp.toPx()
+        val boardLeft = leftLabelWidth + 4.dp.toPx()
+        val boardRight = size.width - 10.dp.toPx()
         val boardWidth = (boardRight - boardLeft).coerceAtLeast(1f)
         val openRowHeight = 26.dp.toPx()
         val nutTop = topHeaderHeight + openRowHeight
@@ -424,39 +344,14 @@ private fun WhiteGuitarFretboard(
         // Subtle white fretboard background
         drawRect(
             color = Color.White,
-            topLeft = Offset(boardLeft - 10.dp.toPx(), topHeaderHeight),
-            size = Size(boardWidth + 20.dp.toPx(), boardBottom - topHeaderHeight)
+            topLeft = Offset(boardLeft - 8.dp.toPx(), topHeaderHeight),
+            size = Size(boardWidth + 16.dp.toPx(), boardBottom - topHeaderHeight)
         )
-
-        // Optional highlight window for a specific chord position
-        if (highlightedRange != null) {
-            val startFret = highlightedRange.first
-            val endFret = highlightedRange.last.coerceAtMost(FRET_COUNT)
-            val boxTop = if (startFret == 0) nutTop else nutTop + (startFret - 1) * fretHeight
-            val boxBottom = nutTop + endFret * fretHeight
-            drawRect(
-                color = highlightFill,
-                topLeft = Offset(boardLeft - 12.dp.toPx(), boxTop),
-                size = Size(boardWidth + 24.dp.toPx(), boxBottom - boxTop)
-            )
-            drawLine(
-                color = highlightBorder,
-                start = Offset(boardLeft - 12.dp.toPx(), boxTop),
-                end = Offset(boardRight + 12.dp.toPx(), boxTop),
-                strokeWidth = 1.5.dp.toPx()
-            )
-            drawLine(
-                color = highlightBorder,
-                start = Offset(boardLeft - 12.dp.toPx(), boxBottom),
-                end = Offset(boardRight + 12.dp.toPx(), boxBottom),
-                strokeWidth = 1.5.dp.toPx()
-            )
-        }
 
         // Fret inlay dots (3, 5, 7, 9 single; 12 double)
         val inlayFrets = listOf(3, 5, 7, 9, 12)
         val midX = (boardLeft + boardRight) / 2f
-        val inlayRadius = (minOf(fretHeight, stringSpacing) * 0.16f).coerceIn(3.5.dp.toPx(), 7.dp.toPx())
+        val inlayRadius = (minOf(fretHeight, stringSpacing) * 0.16f).coerceIn(3.dp.toPx(), 6.dp.toPx())
         inlayFrets.forEach { fret ->
             val cy = nutTop + (fret - 0.5f) * fretHeight
             if (fret == 12) {
@@ -484,24 +379,24 @@ private fun WhiteGuitarFretboard(
             val y = nutTop + f * fretHeight
             drawLine(
                 color = fretWireColor,
-                start = Offset(boardLeft - 6.dp.toPx(), y),
-                end = Offset(boardRight + 6.dp.toPx(), y),
-                strokeWidth = 1.6.dp.toPx()
+                start = Offset(boardLeft - 5.dp.toPx(), y),
+                end = Offset(boardRight + 5.dp.toPx(), y),
+                strokeWidth = 1.5.dp.toPx()
             )
         }
 
         // Thick dark nut bar at fret 0
         drawLine(
             color = nutColor,
-            start = Offset(boardLeft - 8.dp.toPx(), nutTop),
-            end = Offset(boardRight + 8.dp.toPx(), nutTop),
-            strokeWidth = 5.dp.toPx()
+            start = Offset(boardLeft - 6.dp.toPx(), nutTop),
+            end = Offset(boardRight + 6.dp.toPx(), nutTop),
+            strokeWidth = 4.5.dp.toPx()
         )
 
         // Vertical guitar strings (thickest on left/6th string to thinnest on right/1st string)
         for (s in 0 until stringCount) {
             val x = boardLeft + s * stringSpacing
-            val strokePx = (2.8f - s * 0.34f).coerceAtLeast(1.0f).dp.toPx()
+            val strokePx = (2.5f - s * 0.30f).coerceAtLeast(1.0f).dp.toPx()
             drawLine(
                 color = stringColor.copy(alpha = 0.72f),
                 start = Offset(x, nutTop),
@@ -516,7 +411,7 @@ private fun WhiteGuitarFretboard(
         val headerPaint = android.graphics.Paint().apply {
             isAntiAlias = true
             textAlign = android.graphics.Paint.Align.CENTER
-            textSize = 11.sp.toPx()
+            textSize = 10.sp.toPx()
             typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
             color = android.graphics.Color.parseColor("#475569")
         }
@@ -534,14 +429,14 @@ private fun WhiteGuitarFretboard(
         val fretLabelPaint = android.graphics.Paint().apply {
             isAntiAlias = true
             textAlign = android.graphics.Paint.Align.CENTER
-            textSize = 10.sp.toPx()
+            textSize = 9.5.sp.toPx()
             typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
             color = android.graphics.Color.parseColor("#64748B")
         }
         val fretCenterOffset = (fretLabelPaint.descent() + fretLabelPaint.ascent()) / 2f
         nativeCanvas.drawText(
             "0",
-            leftLabelWidth * 0.38f,
+            leftLabelWidth * 0.42f,
             topHeaderHeight + openRowHeight / 2f - fretCenterOffset,
             fretLabelPaint
         )
@@ -554,18 +449,18 @@ private fun WhiteGuitarFretboard(
             }
             nativeCanvas.drawText(
                 f.toString(),
-                leftLabelWidth * 0.38f,
+                leftLabelWidth * 0.42f,
                 cy - fretCenterOffset,
                 fretLabelPaint
             )
         }
 
         // Note marker badges (Roots highlighted in amber, others in dark charcoal)
-        val badgeRadius = (minOf(fretHeight, stringSpacing) * 0.36f).coerceIn(9.dp.toPx(), 13.5.dp.toPx())
+        val badgeRadius = (minOf(fretHeight, stringSpacing) * 0.40f).coerceIn(8.dp.toPx(), 12.5.dp.toPx())
         val noteTextPaint = android.graphics.Paint().apply {
             isAntiAlias = true
             textAlign = android.graphics.Paint.Align.CENTER
-            textSize = (badgeRadius * 0.96f).coerceIn(8.5.sp.toPx(), 11.sp.toPx())
+            textSize = (badgeRadius * 0.94f).coerceIn(7.5.sp.toPx(), 10.sp.toPx())
             typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
         }
         val noteTextOffset = (noteTextPaint.descent() + noteTextPaint.ascent()) / 2f
@@ -581,7 +476,7 @@ private fun WhiteGuitarFretboard(
             if (marker.isRoot) {
                 drawCircle(
                     color = Color(0x40FF8A3D),
-                    radius = badgeRadius + 2.6.dp.toPx(),
+                    radius = badgeRadius + 2.2.dp.toPx(),
                     center = Offset(cx, cy)
                 )
                 drawCircle(
