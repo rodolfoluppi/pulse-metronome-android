@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.GridOn
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -45,6 +46,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.antigravity.metronome.ui.FretboardScreen
+import com.antigravity.metronome.ui.FretboardViewModel
 import com.antigravity.metronome.ui.MetronomeScreen
 import com.antigravity.metronome.ui.MetronomeViewModel
 import com.antigravity.metronome.ui.TunerScreen
@@ -54,7 +57,8 @@ import com.antigravity.metronome.ui.theme.PulseTheme
 
 private enum class PulseTab(val label: String, val icon: ImageVector) {
     METRONOME("Metronome", Icons.Rounded.Speed),
-    TUNER("Tuner", Icons.Rounded.GraphicEq)
+    TUNER("Tuner", Icons.Rounded.GraphicEq),
+    FRETBOARD("Fretboard", Icons.Rounded.GridOn)
 }
 
 class MainActivity : ComponentActivity() {
@@ -72,6 +76,9 @@ class MainActivity : ComponentActivity() {
 
                 val tunerVm: TunerViewModel = viewModel()
                 val tunerState by tunerVm.uiState.collectAsState()
+
+                val fretboardVm: FretboardViewModel = viewModel()
+                val fretboardState by fretboardVm.uiState.collectAsState()
 
                 var selectedTab by remember { mutableStateOf(PulseTab.METRONOME) }
 
@@ -129,6 +136,17 @@ class MainActivity : ComponentActivity() {
                                 onStopListening = tunerVm::stopListening,
                                 onToggleListening = tunerVm::toggleListening
                             )
+
+                            PulseTab.FRETBOARD -> FretboardScreen(
+                                state = fretboardState,
+                                onModeChange = fretboardVm::setMode,
+                                onRootChange = fretboardVm::setRootPitchClass,
+                                onScaleChange = fretboardVm::setScaleType,
+                                onChordChange = fretboardVm::setChordType,
+                                onTuningPresetSelect = fretboardVm::setTuning,
+                                onShiftTuningString = fretboardVm::shiftTuningString,
+                                onSelectChordPosition = fretboardVm::selectChordPosition
+                            )
                         }
                     }
                 }
@@ -152,8 +170,8 @@ private fun PulseBottomBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             PulseTab.entries.forEach { tab ->
@@ -164,7 +182,7 @@ private fun PulseBottomBar(
                 Row(
                     modifier = Modifier
                         .weight(1f)
-                        .height(46.dp)
+                        .height(44.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(pillBg)
                         .clickable(
@@ -179,15 +197,16 @@ private fun PulseBottomBar(
                         imageVector = tab.icon,
                         contentDescription = tab.label,
                         tint = contentColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(18.dp)
                     )
-                    Spacer(modifier = Modifier.size(8.dp))
+                    Spacer(modifier = Modifier.size(6.dp))
                     Text(
                         text = tab.label,
                         color = contentColor,
-                        fontSize = 13.sp,
+                        fontSize = 12.sp,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                        letterSpacing = 0.4.sp
+                        letterSpacing = 0.2.sp,
+                        maxLines = 1
                     )
                 }
             }
